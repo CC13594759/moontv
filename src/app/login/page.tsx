@@ -3,7 +3,7 @@
 'use client';
 
 import { AlertCircle, CheckCircle } from 'lucide-react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 
 import { CURRENT_VERSION } from '@/lib/version';
@@ -68,7 +68,6 @@ function VersionDisplay() {
 }
 
 function LoginPageClient() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
@@ -105,7 +104,10 @@ function LoginPageClient() {
 
       if (res.ok) {
         const redirect = searchParams.get('redirect') || '/';
-        router.replace(redirect);
+        // 整页跳转（而非前端路由跳转）：登录成功后页面重新加载，
+        // iOS Safari 只有看到登录提交后页面跳转，才会提示保存密码；
+        // 保存过一次之后，打开登录页就会自动填入
+        window.location.href = redirect;
       } else if (res.status === 401) {
         setError('密码错误');
       } else {
